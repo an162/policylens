@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "policylens"
+version = "0.1.0.dev0"
+description = "Interpretability toolkit for reinforcement-learning policies: record activations, discover features with sparse autoencoders, label them as concepts, and audit decisions."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Lina Wafaa Bentiba" }]
+requires-python = ">=3.10"
+keywords = ["reinforcement-learning", "interpretability", "sparse-autoencoders", "explainability", "pytorch", "gymnasium"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.23",
+    "torch>=2.0",
+    "gymnasium>=0.29",
+]
+
+[project.optional-dependencies]
+sb3 = ["stable-baselines3>=2.0"]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.urls]
+Homepage = "https://github.com/an162/policylens"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+policylens = ["assets/*.pt", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
