@@ -33,7 +33,7 @@ dashboard and an exportable audit report.
 
 ## "v0.1 ready" checklist
 - [x] Package installs with `pip install -e .` (CPU-only) — 2026-11-30
-- [ ] CI green on GitHub Actions (needs push access, see DECISIONS 2026-11-30)
+- [x] CI green on GitHub Actions (Python 3.10 and 3.12) — 2026-11-30
 - [x] Activation recording for nn.Module and SB3 policies — 2026-11-30
 - [x] Bundled pretrained CartPole demo policy, reproducible training script — 2026-11-30
 - [x] SAE training with tests — 2026-11-30
