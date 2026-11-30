@@ -24,4 +24,4 @@
 - **Alternatives:** TopK SAEs (fixed L0, no L1 tuning) — good candidate for the roadmap; gated SAEs (more complex for little gain at this size).
 
 ## 2026-11-30 — BLOCKER resolved: day-1 work pushed
-- The day-1 commits were pushed to `main` from an interactive session with push access. Scheduled runs now start in an environment that has the repo attached (set up outside the repo).
+- The day-1 commits were pushed to `main` from an interactive session with push access. Scheduled runs can only push when the repository is selected on the scheduled task itself; this is being set up outside the repo.
