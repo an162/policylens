@@ -25,3 +25,24 @@
 - *Why record state separately from observations?* Concepts are defined over the environment's state ("cart near the edge"), which in richer envs isn't the same as what the policy observes; `state_fn` keeps that general.
 - *Why CartPole + REINFORCE?* The goal is a 5-minute install-and-run demo on any laptop. The policy is trained once, the checkpoint ships with the package, and a script reproduces it deterministically.
 - *Why `act_fn` separate from the model?* Action selection differs between libraries (argmax, sampling, SB3 `predict`); decoupling it keeps the recorder library-agnostic while still requiring one forward pass per step so activations line up with actions.
+
+## 2026-11-30 (later) — Sparse autoencoder, repo pushed
+**Done**
+- Day-1 commits pushed to GitHub (the scheduled run could not push; see DECISIONS).
+- `policylens.sae`: `SparseAutoencoder` (ReLU encoder, unit-norm decoder, scalar input scaling, save/load), `train_sae`, `evaluate_sae` (explained variance, MSE, L0, dead fraction), `feature_activations`, optional dead-feature resampling.
+- `examples/02_train_sae.py`; 7 new tests in `tests/test_sae.py` (12 passed, 1 skipped: SB3 not installed).
+
+**Measured (from code run today)**
+- `02_train_sae.py` on `net.3` (64 units, 2500 steps): 256 features, explained variance 0.989, L0 4.7, 23% dead; ~6 s on CPU.
+- Settings sweep (200 epochs): 2x/4x dictionaries × L1 {0.01, 0.02, 0.03} × resampling on/off. Without resampling, 4x, L1 0.01 was best (EV 0.989, L0 4.7, 23% dead); with resampling, L0 roughly doubled and more features were dead at the end.
+
+**Left for v0.1:** concept labelling, attribution, CLI, dashboard, report, README verification in a fresh venv.
+
+**Known issues**
+- CI has run on GitHub for the first time only with this push; check its result.
+
+**Explain it in an interview**
+- *Why an SAE?* Single neurons are often polysemantic; an overcomplete, sparse dictionary splits activations into directions that each fire for one situation, which are easier to name.
+- *Why weight the L1 penalty by decoder norm and keep decoder columns unit-norm?* Otherwise the model can shrink the codes and grow the decoder to make the penalty vanish without becoming sparser.
+- *Why scale inputs by one scalar?* So the mean squared norm equals the input width and one `l1_coeff` works across layers of different magnitudes; the scale is stored in the model, so users pass raw activations.
+- *Why is resampling off by default?* Measured: on this small policy it doubled the number of active features without improving reconstruction. It remains available for larger layers.

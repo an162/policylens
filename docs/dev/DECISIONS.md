@@ -18,3 +18,10 @@
 ## 2026-11-30 — BLOCKER: no push access to an162/policylens from the scheduled run
 - The run could clone the (empty) repo but the git proxy refused to push: the repo is not in this scheduled task's authorized repository set. Nothing was pushed. The day's commits were handed over as a git bundle in the run's session instead.
 - **Needed from Lina:** give the scheduled build task push access to `an162/policylens` (re-create the task with the repo attached). Until then, later runs start from an empty repo.
+
+## 2026-11-30 — SAE defaults: 4x dictionary, L1 0.01, no resampling
+- **Why:** a sweep on the demo policy (`net.3`, 2500 steps, 200 epochs) gave the best sparsity/reconstruction trade-off at 4x, L1 0.01 without resampling: explained variance 0.989, 4.7 active features per step. Resampling dead features (with a 90th-percentile bias so new features fire selectively) doubled L0 and did not lower the final dead fraction.
+- **Alternatives:** TopK SAEs (fixed L0, no L1 tuning) — good candidate for the roadmap; gated SAEs (more complex for little gain at this size).
+
+## 2026-11-30 — BLOCKER resolved: day-1 work pushed
+- The day-1 commits were pushed to `main` from an interactive session with push access. Scheduled runs now start in an environment that has the repo attached (set up outside the repo).

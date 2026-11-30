@@ -26,7 +26,7 @@ dashboard and an exportable audit report.
 | Day | Focus | Acceptance criteria |
 |-----|-------|---------------------|
 | 2026-11-30 | Scaffold, CI, activation recorder, demo policy | `pip install -e .` works; `record_rollouts` returns aligned arrays; pretrained demo policy scores ≥ 400; tests pass |
-| 2026-12-01 | Sparse autoencoder + concept labelling | `train_sae` reduces reconstruction error vs. a mean baseline and yields sparse codes; `label_features` returns per-feature best concept with correlation; tests + example |
+| 2026-12-01 | Concept labelling (SAE done early on 11-30) | `label_features` returns per-feature best concept with correlation; tests + example; start attribution if time allows |
 | 2026-12-02 | Decision attribution + CLI | Attribution of chosen-action logit to concepts; completeness check (attributions + residual ≈ logit change); `policylens demo` runs end to end |
 | 2026-12-03 | Dashboard + audit report | Single-file HTML with replay and timelines opens offline; Markdown/HTML report with only computed numbers |
 | 2026-12-04 | Polish, docs, release | README quickstart verified in a clean venv; checklist below complete; tag v0.1.0 |
@@ -36,7 +36,7 @@ dashboard and an exportable audit report.
 - [ ] CI green on GitHub Actions (needs push access, see DECISIONS 2026-11-30)
 - [x] Activation recording for nn.Module and SB3 policies — 2026-11-30
 - [x] Bundled pretrained CartPole demo policy, reproducible training script — 2026-11-30
-- [ ] SAE training with tests
+- [x] SAE training with tests — 2026-11-30
 - [ ] Concept labelling with tests
 - [ ] Decision attribution with tests
 - [ ] HTML dashboard (replay + concept timelines)
@@ -60,3 +60,4 @@ dashboard and an exportable audit report.
 2. `ActivationRecorder`, `Rollout`, `record_rollouts`. ✅
 3. Demo env + pretrained policy + training script. ✅
 4. SB3 adapter. ✅
+5. Sparse autoencoder (`train_sae`), tests, example. ✅ (pulled forward from 12-01)
