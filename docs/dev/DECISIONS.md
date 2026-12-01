@@ -25,3 +25,11 @@
 
 ## 2026-11-30 — BLOCKER resolved: day-1 work pushed
 - The day-1 commits were pushed to `main` from an interactive session with push access. Scheduled runs can only push when the repository is selected on the scheduled task itself; this is being set up outside the repo.
+
+## 2026-12-01 — Concept labels by Pearson correlation with state, |state| and actions
+- **Why:** transparent, fast, and each label carries a checkable number plus a runner-up. Magnitude candidates catch "far from zero either way" features; action indicators only count positive correlation so binary actions don't produce duplicate "not action=k" labels.
+- **Alternatives:** mutual information (captures non-monotonic relations but less interpretable and needs binning); sparse probing / decision trees per feature (heavier); natural-language auto-labelling (roadmap).
+
+## 2026-12-01 — Attribution: gradient × SAE component on the decision margin
+- **Why:** exact for a linear head (the demo), standard first-order approximation otherwise; the SAE error and the remainder are reported so the split always adds up. Margin = chosen logit − mean of the others, because softmax depends only on differences.
+- **Alternatives:** integrated gradients (exact for nonlinear heads, ~20–50× the compute; good roadmap item), feature ablation (causal but one forward pass per feature per step).

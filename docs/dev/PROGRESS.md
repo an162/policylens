@@ -46,3 +46,30 @@
 - *Why weight the L1 penalty by decoder norm and keep decoder columns unit-norm?* Otherwise the model can shrink the codes and grow the decoder to make the penalty vanish without becoming sparser.
 - *Why scale inputs by one scalar?* So the mean squared norm equals the input width and one `l1_coeff` works across layers of different magnitudes; the scale is stored in the model, so users pass raw activations.
 - *Why is resampling off by default?* Measured: on this small policy it doubled the number of active features without improving reconstruction. It remains available for larger layers.
+
+## 2026-12-01 — Day 2: concept labelling and decision attribution
+**Done**
+- `policylens.concepts`: `concept_signals` (state variables, their magnitudes, action indicators), `label_features` (best Pearson-correlated concept per live feature, with runner-up), `labels_to_markdown`.
+- `policylens.attribution`: `attribute_decisions` (gradient × component split of each decision margin into SAE features, SAE error and a remainder), `concept_attributions`, `mean_abs_contribution`, `DecisionAttribution.completeness_gap/top_features`.
+- `examples/03_concepts_and_attribution.py`; 8 new tests (20 passed, 1 skipped: SB3 not installed). README section added.
+
+**Measured (from `examples/03_concepts_and_attribution.py`, 5 episodes, 2500 steps)**
+- 93 live SAE features; 10 have a concept with |correlation| ≥ 0.5; strongest: feature 4 "pole_angular_velocity ↑" (+0.83), feature 209 "pole_angular_velocity ↓" (−0.82).
+- Completeness gap 9.5e-07 (demo head after `net.3` is linear, so the split is exact).
+- Features with |r| ≥ 0.5 carry 99% of the total |feature contribution|.
+- Concepts by mean |contribution| to the margin: pole_angular_velocity ↓ 1.415, pole_angular_velocity ↑ 1.248, action=1 0.213, action=0 0.196.
+- Example step 100: push right with margin +5.05, of which +4.58 from "pole_angular_velocity ↑".
+- Runtime ~6 s on CPU.
+
+**Left for v0.1:** CLI, HTML dashboard, audit report, README verification in a fresh venv.
+
+**Known issues**
+- Most live features (83 of 93) are weakly correlated with any candidate concept; they carry little of the decision, but the labels list should show strength so users don't over-read weak labels (it does: correlation and runner-up columns).
+- Action-indicator concepts ("action=1") are partly circular: they say a feature fires when the policy picks that action, not why.
+
+**Explain it in an interview**
+- *Why correlation for labels?* It is transparent and checkable: a number between −1 and 1 against a named variable. It finds associations; attribution then measures what each feature actually does to the decision, so the two together avoid over-claiming.
+- *Why the decision margin and not the raw logit?* Softmax only cares about logit differences; "chosen minus the others' mean" measures how strongly the policy preferred its action, so contributions explain the choice, not an arbitrary offset.
+- *Why gradient × component?* The SAE writes the activation as a sum of feature directions plus an error; dotting each part with the gradient of the margin gives its contribution. When the rest of the network is linear (the demo), the parts add up exactly to the margin; otherwise it is a first-order approximation and the remainder is reported, not hidden.
+- *How do you know it's correct?* Tests check completeness on linear and nonlinear heads, recompute margins independently, and verify the linear-head remainder equals the closed-form bias term. Attribution also refuses to run if the model's recomputed activations don't match the recording.
+- *Why include |v| as a candidate?* Many control features respond to "far from zero in either direction" (e.g. cart near either edge); a signed correlation would miss them.

@@ -4,9 +4,9 @@
 computes while it acts, discover the features it uses with sparse autoencoders,
 name them as concepts, and explain each decision in those terms.
 
-> Status: early development towards v0.1. The activation recorder, the CartPole
-> demo and sparse-autoencoder training work; concept labelling, attribution,
-> dashboard and audit report are being added (see [Roadmap](#roadmap)).
+> Status: early development towards v0.1. Recording, sparse autoencoders, concept
+> labelling and decision attribution work on the CartPole demo; the CLI, dashboard
+> and audit report are being added (see [Roadmap](#roadmap)).
 
 ## Install (CPU-only)
 
@@ -21,6 +21,7 @@ pip install -e ".[dev]"
 ```bash
 python examples/01_record_activations.py   # record activations (~2 s)
 python examples/02_train_sae.py            # train a sparse autoencoder (~6 s)
+python examples/03_concepts_and_attribution.py  # name features, explain decisions (~6 s)
 pytest
 ```
 
@@ -44,6 +45,27 @@ On the demo policy's last hidden layer (64 units, 2,500 steps) the default SAE
 learns 256 features, explains 98.9% of the activation variance and uses on
 average 4.7 active features per step (from `examples/02_train_sae.py`).
 
+### Concepts and decision attribution
+
+```python
+from policylens import attribute_decisions, label_features
+from policylens.attribution import concept_attributions, mean_abs_contribution
+from policylens.sae import feature_activations
+
+feats = feature_activations(result.sae, rollout.activations["net.3"])
+labels = label_features(feats, rollout)          # e.g. feature 4 -> "pole_angular_velocity ↑"
+att = attribute_decisions(policy, rollout, "net.3", result.sae)
+print(mean_abs_contribution(concept_attributions(att, labels, min_strength=0.3)))
+```
+
+Each decision's *margin* (chosen action's logit minus the others' mean) is split
+into one contribution per SAE feature, plus the SAE's reconstruction error and a
+bias term; the parts add up to the margin (largest gap on the demo: 9.5e-07).
+On the demo, 10 of 93 live features have a concept with |correlation| ≥ 0.5, and
+they carry 99% of the total feature contribution; the policy's decisions are
+driven mostly by features tracking the pole's angular velocity
+(from `examples/03_concepts_and_attribution.py`).
+
 ### Your own policy
 
 Any PyTorch `nn.Module` works. Pass the layer names to record (default: every
@@ -65,13 +87,13 @@ rollout = record_rollouts(env, module, act_fn=act_fn, layers=["mlp_extractor.pol
 
 1. **Record**: forward hooks capture layer activations at every step, aligned with observations, actions, rewards and named environment-state variables.
 2. **Discover**: a sparse autoencoder decomposes activations into sparse features (`train_sae`).
-3. **Label** *(next)*: features are matched to concepts by correlating them with state variables and events.
-4. **Attribute** *(next)*: each decision is attributed to concepts.
+3. **Label**: features are matched to concepts by correlating them with state variables, their magnitudes and actions (`label_features`).
+4. **Attribute**: each decision's logit margin is split into per-feature and per-concept contributions (`attribute_decisions`).
 5. **Inspect & report** *(next)*: episode replay with concept timelines, and an HTML/Markdown audit report.
 
 ## Roadmap
 
-- v0.1: concept labelling, decision attribution, static dashboard, audit report, `policylens` CLI.
+- v0.1: static dashboard, audit report, `policylens` CLI.
 - Later: more environments (MiniGrid, highway-env), image and recurrent policies, causal interventions (feature ablation/steering), vectorised recording.
 - Planned commercial add-ons (not in this repo): hosted dashboard, team workspaces, compliance reports.
 

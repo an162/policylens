@@ -26,9 +26,9 @@ dashboard and an exportable audit report.
 | Day | Focus | Acceptance criteria |
 |-----|-------|---------------------|
 | 2026-11-30 | Scaffold, CI, activation recorder, demo policy | `pip install -e .` works; `record_rollouts` returns aligned arrays; pretrained demo policy scores ≥ 400; tests pass |
-| 2026-12-01 | Concept labelling (SAE done early on 11-30) | `label_features` returns per-feature best concept with correlation; tests + example; start attribution if time allows |
-| 2026-12-02 | Decision attribution + CLI | Attribution of chosen-action logit to concepts; completeness check (attributions + residual ≈ logit change); `policylens demo` runs end to end |
-| 2026-12-03 | Dashboard + audit report | Single-file HTML with replay and timelines opens offline; Markdown/HTML report with only computed numbers |
+| 2026-12-01 | Concept labelling + decision attribution (SAE done early on 11-30) | `label_features` names each live feature by its best-correlated state concept; `attribute_decisions` splits each decision's logit margin into per-feature contributions that add up exactly for the demo (linear head); tests + example |
+| 2026-12-02 | CLI + HTML dashboard | `policylens demo` runs record → SAE → labels → attribution end to end; single-file HTML with episode replay and concept timelines opens offline |
+| 2026-12-03 | Audit report + polish | Markdown/HTML report with only computed numbers; README updated |
 | 2026-12-04 | Polish, docs, release | README quickstart verified in a clean venv; checklist below complete; tag v0.1.0 |
 
 ## "v0.1 ready" checklist
@@ -37,8 +37,8 @@ dashboard and an exportable audit report.
 - [x] Activation recording for nn.Module and SB3 policies — 2026-11-30
 - [x] Bundled pretrained CartPole demo policy, reproducible training script — 2026-11-30
 - [x] SAE training with tests — 2026-11-30
-- [ ] Concept labelling with tests
-- [ ] Decision attribution with tests
+- [x] Concept labelling with tests — 2026-12-01
+- [x] Decision attribution with tests — 2026-12-01
 - [ ] HTML dashboard (replay + concept timelines)
 - [ ] Audit report (Markdown + HTML)
 - [ ] CLI `policylens demo` end to end in < 2 min on CPU
@@ -61,3 +61,10 @@ dashboard and an exportable audit report.
 3. Demo env + pretrained policy + training script. ✅
 4. SB3 adapter. ✅
 5. Sparse autoencoder (`train_sae`), tests, example. ✅ (pulled forward from 12-01)
+
+### 2026-12-01
+Review: 12 tests pass, ruff clean, CI green on the last 3 pushes. Nothing broken; concept labelling and attribution are the next gap.
+1. `policylens.concepts.label_features`: for each live SAE feature, Pearson correlation with every state variable, its absolute value and each action indicator; label = best candidate. Accept: on the demo, most live features get a label with |r| ≥ 0.5; tests on synthetic data recover a planted concept.
+2. `policylens.attribution.attribute_decisions`: gradient × component attribution of the chosen action's logit margin to SAE features, plus SAE-error and remainder terms. Accept: on the demo (linear head after `net.3`) contributions + error + remainder equal the margin to < 1e-4; tests cover a nonlinear head too.
+3. `concept_attributions`: aggregate feature attributions by concept. Accept: per-step concept table for an episode.
+4. `examples/03_concepts_and_attribution.py`, README section, PROGRESS/DECISIONS.
