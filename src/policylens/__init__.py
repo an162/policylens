@@ -1,5 +1,7 @@
 """PolicyLens: interpretability for reinforcement-learning policies."""
 
+from policylens.attribution import DecisionAttribution, attribute_decisions
+from policylens.concepts import ConceptLabel, label_features
 from policylens.recorder import ActivationRecorder, Rollout, greedy_act_fn, record_rollouts
 from policylens.sae import SAEMetrics, SparseAutoencoder, train_sae
 
@@ -7,11 +9,15 @@ __version__ = "0.1.0.dev0"
 
 __all__ = [
     "ActivationRecorder",
+    "ConceptLabel",
+    "DecisionAttribution",
     "Rollout",
     "SAEMetrics",
     "SparseAutoencoder",
     "__version__",
+    "attribute_decisions",
     "greedy_act_fn",
+    "label_features",
     "record_rollouts",
     "train_sae",
 ]
