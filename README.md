@@ -4,9 +4,9 @@
 computes while it acts, discover the features it uses with sparse autoencoders,
 name them as concepts, and explain each decision in those terms.
 
-> Status: early development towards v0.1. Recording, sparse autoencoders, concept
-> labelling and decision attribution work on the CartPole demo; the CLI, dashboard
-> and audit report are being added (see [Roadmap](#roadmap)).
+> Status: release candidate for v0.1. The full pipeline (recording, sparse
+> autoencoders, concept labelling, decision attribution, dashboard, audit report
+> and CLI) works on the CartPole demo; see [Roadmap](#roadmap) for what's next.
 
 ## Install (CPU-only)
 
@@ -19,13 +19,37 @@ pip install -e ".[dev]"
 ## Quickstart
 
 ```bash
+policylens demo --out runs/demo     # whole pipeline on the bundled CartPole policy (~5 s)
+```
+
+This writes `runs/demo/dashboard.html` (open it in a browser: replay each episode and
+see which concepts pushed every decision), an audit report (`report.md` and
+`report.html`), the recorded rollout and the trained sparse autoencoder.
+
+From Python, the same in one call:
+
+```python
+from policylens import run_demo
+from policylens.dashboard import render_dashboard
+from policylens.report import render_report
+
+analysis = run_demo()
+render_dashboard(analysis, "runs/demo/dashboard.html")
+render_report(analysis, "runs/demo/report.md")
+```
+
+For your own policy, use `policylens.analyze(policy, env, layer="...", state_fn=...)`.
+
+### Step by step
+
+```bash
 python examples/01_record_activations.py   # record activations (~2 s)
 python examples/02_train_sae.py            # train a sparse autoencoder (~6 s)
 python examples/03_concepts_and_attribution.py  # name features, explain decisions (~6 s)
 pytest
 ```
 
-Or from Python:
+The individual stages from Python:
 
 ```python
 from policylens import record_rollouts
@@ -89,11 +113,11 @@ rollout = record_rollouts(env, module, act_fn=act_fn, layers=["mlp_extractor.pol
 2. **Discover**: a sparse autoencoder decomposes activations into sparse features (`train_sae`).
 3. **Label**: features are matched to concepts by correlating them with state variables, their magnitudes and actions (`label_features`).
 4. **Attribute**: each decision's logit margin is split into per-feature and per-concept contributions (`attribute_decisions`).
-5. **Inspect & report** *(next)*: episode replay with concept timelines, and an HTML/Markdown audit report.
+5. **Inspect & report**: a self-contained HTML dashboard (episode replay, concept timelines, per-step explanation) and a Markdown/HTML audit report (`render_dashboard`, `render_report`).
 
 ## Roadmap
 
-- v0.1: static dashboard, audit report, `policylens` CLI.
+- v0.1: verified fresh-install quickstart and release.
 - Later: more environments (MiniGrid, highway-env), image and recurrent policies, causal interventions (feature ablation/steering), vectorised recording.
 - Planned commercial add-ons (not in this repo): hosted dashboard, team workspaces, compliance reports.
 

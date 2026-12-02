@@ -33,3 +33,11 @@
 ## 2026-12-01 — Attribution: gradient × SAE component on the decision margin
 - **Why:** exact for a linear head (the demo), standard first-order approximation otherwise; the SAE error and the remainder are reported so the split always adds up. Margin = chosen logit − mean of the others, because softmax depends only on differences.
 - **Alternatives:** integrated gradients (exact for nonlinear heads, ~20–50× the compute; good roadmap item), feature ablation (causal but one forward pass per feature per step).
+
+## 2026-12-02 — Self-contained static HTML dashboard, no frontend framework
+- **Why:** opens offline, emails as one file, no build step or server, ~210 KB for the demo. Plain canvas + vanilla JS keeps it dependency-free and testable (the embedded JSON is checked in tests).
+- **Alternatives:** Streamlit/Dash (needs a running server and extra deps), Plotly (large bundle or CDN). A live dashboard stays on the roadmap / paid hosted tier.
+
+## 2026-12-02 — Audit report pulled forward to day 3; custom Markdown→HTML
+- **Why:** shares the `Analysis` object with the dashboard, so it was cheap now and frees 12-04 for verification and release. The converter handles only the subset the report emits, avoiding a `markdown` dependency.
+- **Alternatives:** Jinja2 templates (extra dep), Python-Markdown (extra dep, no control over escaped pipes).

@@ -73,3 +73,27 @@
 - *Why gradient × component?* The SAE writes the activation as a sum of feature directions plus an error; dotting each part with the gradient of the margin gives its contribution. When the rest of the network is linear (the demo), the parts add up exactly to the margin; otherwise it is a first-order approximation and the remainder is reported, not hidden.
 - *How do you know it's correct?* Tests check completeness on linear and nonlinear heads, recompute margins independently, and verify the linear-head remainder equals the closed-form bias term. Attribution also refuses to run if the model's recomputed activations don't match the recording.
 - *Why include |v| as a candidate?* Many control features respond to "far from zero in either direction" (e.g. cart near either edge); a signed correlation would miss them.
+
+## 2026-12-02 — Day 3: pipeline, dashboard, audit report, CLI
+**Done**
+- `policylens.pipeline`: `analyze` (record → SAE → labels → attribution in one call) returning an `Analysis` with provenance (env, seed, versions, timings, SAE settings read from `train_sae`'s defaults); `run_demo`.
+- `policylens.dashboard.render_dashboard`: one self-contained HTML file (inline CSS/JS/data, no network): episode picker, play/slider, CartPole drawing (state values for other envs), stacked-bar concept timeline for a 120-step window, per-step "why this action" breakdown, concept ranking and label tables; light/dark; works at phone width (no horizontal scroll at 390 px).
+- `policylens.report`: Markdown audit report (summary, setup, SAE quality, concepts, three explained decisions, limitations, reproducibility) + a small Markdown→HTML converter; concept names containing `|` are escaped.
+- `policylens demo` CLI (also `python -m policylens`), console script in `pyproject.toml`.
+- 5 new tests (25 passed, 1 skipped: SB3 not installed). Ruff ignores line length only in the two modules that embed web templates.
+
+**Measured (from code run today)**
+- `policylens demo`: 4.8 s end to end on CPU (record 0.14 s, SAE 4.53 s, labels + attribution 0.03 s); 2500 steps, mean return 500.0; SAE 256 features, explained variance 0.989, 4.7 active per step; dashboard ~210 KB.
+- Dashboard loaded in headless Chromium at 1200 px and 390 px with no JavaScript errors.
+
+**Left for v0.1:** README quickstart verified in a fresh virtualenv; final number check; tag v0.1.0.
+
+**Known issues**
+- The replay drawing is CartPole-specific; other environments show state values only.
+- The report's "least confident decision" can be a step where every concept contributes ~0 (the policy is indifferent); it is shown as is.
+
+**Explain it in an interview**
+- *Why an `Analysis` object?* The dashboard and the report render from the same object, so they can never disagree, and every number in them is traceable to code.
+- *Why a single HTML file?* Reviewers can open it offline or attach it to an email; no server, no CDN, nothing to install. Data is embedded as JSON with `</` escaped.
+- *Why stacked bars over a window, not lines over the episode?* CartPole's policy alternates actions almost every step, so full-episode lines are unreadable; stacked bars per step show both the total push and its breakdown.
+- *How is the report kept honest?* It is generated, not written: it includes the completeness gap, the SAE error's size, how many features are weakly labelled, and a limitations section that is computed from the same numbers.

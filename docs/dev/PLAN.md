@@ -27,8 +27,8 @@ dashboard and an exportable audit report.
 |-----|-------|---------------------|
 | 2026-11-30 | Scaffold, CI, activation recorder, demo policy | `pip install -e .` works; `record_rollouts` returns aligned arrays; pretrained demo policy scores ≥ 400; tests pass |
 | 2026-12-01 | Concept labelling + decision attribution (SAE done early on 11-30) | `label_features` names each live feature by its best-correlated state concept; `attribute_decisions` splits each decision's logit margin into per-feature contributions that add up exactly for the demo (linear head); tests + example |
-| 2026-12-02 | CLI + HTML dashboard | `policylens demo` runs record → SAE → labels → attribution end to end; single-file HTML with episode replay and concept timelines opens offline |
-| 2026-12-03 | Audit report + polish | Markdown/HTML report with only computed numbers; README updated |
+| 2026-12-02 | CLI + HTML dashboard + audit report (report pulled forward) | `policylens demo` runs record → SAE → labels → attribution end to end; single-file HTML with episode replay and concept timelines opens offline |
+| 2026-12-03 | Polish, robustness, docs | README walkthrough with screenshots-free description; edge cases; fresh-venv quickstart dry run |
 | 2026-12-04 | Polish, docs, release | README quickstart verified in a clean venv; checklist below complete; tag v0.1.0 |
 
 ## "v0.1 ready" checklist
@@ -39,9 +39,9 @@ dashboard and an exportable audit report.
 - [x] SAE training with tests — 2026-11-30
 - [x] Concept labelling with tests — 2026-12-01
 - [x] Decision attribution with tests — 2026-12-01
-- [ ] HTML dashboard (replay + concept timelines)
-- [ ] Audit report (Markdown + HTML)
-- [ ] CLI `policylens demo` end to end in < 2 min on CPU
+- [x] HTML dashboard (replay + concept timelines) — 2026-12-02
+- [x] Audit report (Markdown + HTML) — 2026-12-02
+- [x] CLI `policylens demo` end to end in < 2 min on CPU — 2026-12-02 (~5 s)
 - [ ] README quickstart verified in a fresh virtualenv
 - [ ] Every number in docs produced by code that was run
 - [ ] Roadmap section in README
@@ -68,3 +68,10 @@ Review: 12 tests pass, ruff clean, CI green on the last 3 pushes. Nothing broken
 2. `policylens.attribution.attribute_decisions`: gradient × component attribution of the chosen action's logit margin to SAE features, plus SAE-error and remainder terms. Accept: on the demo (linear head after `net.3`) contributions + error + remainder equal the margin to < 1e-4; tests cover a nonlinear head too.
 3. `concept_attributions`: aggregate feature attributions by concept. Accept: per-step concept table for an episode.
 4. `examples/03_concepts_and_attribution.py`, README section, PROGRESS/DECISIONS.
+
+### 2026-12-02
+Review: 20 tests pass, ruff clean, CI green. All core analysis pieces exist; what's missing is the "5-minute" experience.
+1. `policylens.pipeline.analyze` / `run_demo`: one call from policy + env to an `Analysis` (rollout, SAE + metrics, labels, attribution, concept contributions). Accept: demo analysis in < 30 s on CPU; test on a tiny env.
+2. `policylens.dashboard.render_dashboard`: one self-contained HTML file (no network) with episode picker, step slider/play, CartPole drawing when the state allows, concept-contribution timeline and per-step explanation. Accept: file opens offline; loads in headless Chromium without JS errors; test checks embedded data.
+3. `policylens.report.render_report`: Markdown + HTML audit report with only computed numbers (setup, SAE quality, labels, concept ranking, explained example decisions, limitations, reproducibility). Accept: tests check sections and that numbers match the `Analysis`.
+4. `policylens demo` CLI (+ `python -m policylens`): writes rollout, SAE, dashboard and report into `--out`. Accept: runs end to end in < 2 min; test runs it with few episodes.
