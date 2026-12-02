@@ -145,14 +145,19 @@ def _display(name: str, r: float) -> str:
     return f"{name} {'↑' if r >= 0 else '↓'}"
 
 
+def md_cell(text: str) -> str:
+    """Escape ``|`` so a concept like ``|x|`` stays inside one Markdown table cell."""
+    return text.replace("|", "\\|")
+
+
 def labels_to_markdown(labels: list[ConceptLabel], top: int | None = 15) -> str:
     """Render labels as a Markdown table (strongest first)."""
     rows = ["| feature | concept | correlation | active on | runner-up |",
             "|---:|---|---:|---:|---|"]
     for lab in labels[:top]:
-        ru = f"{lab.runner_up[0]} ({lab.runner_up[1]:+.2f})" if lab.runner_up else ""
+        ru = f"{md_cell(lab.runner_up[0])} ({lab.runner_up[1]:+.2f})" if lab.runner_up else ""
         rows.append(
-            f"| {lab.feature} | {lab.concept} | {lab.correlation:+.2f} | "
+            f"| {lab.feature} | {md_cell(lab.concept)} | {lab.correlation:+.2f} | "
             f"{lab.frequency:.0%} | {ru} |"
         )
     return "\n".join(rows)

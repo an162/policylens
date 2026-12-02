@@ -27,6 +27,9 @@ dependencies = [
 sb3 = ["stable-baselines3>=2.0"]
 dev = ["pytest>=7", "ruff>=0.4"]
 
+[project.scripts]
+policylens = "policylens.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/an162/policylens"
 
@@ -46,3 +49,8 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# These modules embed HTML/CSS/JavaScript templates; long lines there are web assets.
+"src/policylens/dashboard.py" = ["E501"]
+"src/policylens/report.py" = ["E501"]
