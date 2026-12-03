@@ -102,9 +102,11 @@ rollout = record_rollouts(env, my_model, layers=["encoder.2"], act_fn=my_act_fn)
 Stable-Baselines3 (`pip install -e ".[sb3]"`):
 
 ```python
+from policylens import analyze
 from policylens.adapters import from_sb3
-module, act_fn = from_sb3(PPO.load("ppo_cartpole.zip"))
-rollout = record_rollouts(env, module, act_fn=act_fn, layers=["mlp_extractor.policy_net.1"])
+module, act_fn = from_sb3(PPO.load("ppo_cartpole.zip"))   # PPO, A2C or DQN, discrete actions
+analysis = analyze(module, env, layer="policy.mlp_extractor.policy_net.1", act_fn=act_fn,
+                   state_fn=my_state_fn)
 ```
 
 ## How it works

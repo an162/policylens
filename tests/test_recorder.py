@@ -65,6 +65,25 @@ def test_sb3_adapter():
     env = make_env()
     model = sb3.PPO("MlpPolicy", env, n_steps=64, batch_size=32, seed=0, device="cpu")
     module, act_fn = from_sb3(model)
-    ro = record_rollouts(env, module, act_fn=act_fn, n_episodes=1,
-                         layers=["mlp_extractor.policy_net.1"])
-    assert ro.activations["mlp_extractor.policy_net.1"].shape == (len(ro), 64)
+    layer = "policy.mlp_extractor.policy_net.1"
+    ro = record_rollouts(env, module, act_fn=act_fn, n_episodes=1, layers=[layer])
+    assert ro.activations[layer].shape == (len(ro), 64)
+    # predict() acts greedily on the same logits the wrapper exposes
+    with torch.no_grad():
+        logits = module(torch.as_tensor(ro.observations))
+    np.testing.assert_array_equal(logits.argmax(1).numpy(), ro.actions)
+
+
+def test_sb3_full_pipeline():
+    sb3 = pytest.importorskip("stable_baselines3")
+    from policylens.adapters import from_sb3
+    from policylens.pipeline import analyze
+
+    for algo in ("PPO", "DQN"):
+        model = getattr(sb3, algo)("MlpPolicy", make_env(), seed=0, device="cpu")
+        module, act_fn = from_sb3(model)
+        layer = "policy.mlp_extractor.policy_net.1" if algo == "PPO" else "policy.q_net.q_net.1"
+        a = analyze(module, make_env(), layer=layer, act_fn=act_fn, n_episodes=2,
+                    state_fn=cartpole_state, sae_kwargs={"epochs": 10})
+        assert a.attribution.completeness_gap() < 1e-4
+        assert a.labels

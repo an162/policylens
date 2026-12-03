@@ -75,3 +75,10 @@ Review: 20 tests pass, ruff clean, CI green. All core analysis pieces exist; wha
 2. `policylens.dashboard.render_dashboard`: one self-contained HTML file (no network) with episode picker, step slider/play, CartPole drawing when the state allows, concept-contribution timeline and per-step explanation. Accept: file opens offline; loads in headless Chromium without JS errors; test checks embedded data.
 3. `policylens.report.render_report`: Markdown + HTML audit report with only computed numbers (setup, SAE quality, labels, concept ranking, explained example decisions, limitations, reproducibility). Accept: tests check sections and that numbers match the `Analysis`.
 4. `policylens demo` CLI (+ `python -m policylens`): writes rollout, SAE, dashboard and report into `--out`. Accept: runs end to end in < 2 min; test runs it with few episodes.
+
+### 2026-12-03
+Review: 25 tests pass, ruff clean, CI green. Remaining checklist: fresh-venv quickstart, number audit, roadmap. Gap found: the SB3 adapter test has only ever been skipped (SB3 not installed), so "SB3 policies" was never verified.
+1. Verify the SB3 adapter against a real Stable-Baselines3 PPO policy (install the extra, run the test, add an attribution check). Accept: test passes, not skipped.
+2. Fresh-virtualenv quickstart from a clean clone of GitHub `main`, following the README commands verbatim. Accept: every command succeeds; time recorded.
+3. Number audit: re-run every example and the CLI; every number in README/docs matches. Accept: no mismatches.
+4. Release: version 0.1.0, CHANGELOG, README roadmap; if 1–3 pass, STATUS DONE and tag v0.1.0 (pulled forward from 12-04).
