@@ -103,7 +103,8 @@
 - Found and fixed a real gap: the SB3 adapter returned `model.policy`, whose `forward` returns `(actions, values, log_probs)`, so attribution could not run on SB3 policies (the old test only checked recording and had always been skipped). New `SB3PolicyLogits` wrapper exposes action logits/Q-values through the same sub-modules `predict` uses; `analyze` now runs end to end on PPO and DQN (completeness gap < 1e-4 in tests). SB3 is installed in CI so these tests run there.
 - Fresh-install check: clean clone of GitHub `main` (c1d5594) into a new virtualenv, README commands followed verbatim: `pip install -e ".[dev]"` (2 min 10 s, torch from PyPI because the PyTorch CPU index is unreachable from this sandbox; the README marks that step optional), `policylens demo` (7.4 s), all three examples, the README Python snippet and `pytest` (25 passed, 2 skipped without SB3): all succeeded.
 - Number audit: every figure in README/PROGRESS reproduced exactly from the fresh install (98.9%, 4.7, 256, 10 of 93, 99%, 9.5e-07, margins and contributions); `examples/train_demo_policy.py` re-run: 426 episodes, 23 s, greedy eval 500.0.
-- Version 0.1.0, CHANGELOG, README status and "coming soon" roadmap; STATUS set to DONE; tag v0.1.0.
+- Version 0.1.0, CHANGELOG, README status and "coming soon" roadmap; STATUS set to DONE. CI green on the release commit (27 passed on Python 3.10 and 3.12, SB3 tests included).
+- Tag v0.1.0 could not be pushed from the build sandbox (tag push refused with HTTP 403; branch pushes work). See DECISIONS for how to create it on GitHub.
 - 27 tests pass with SB3 installed (0 skipped); ruff clean.
 
 **Known issues / limits of v0.1**

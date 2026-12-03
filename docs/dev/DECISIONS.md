@@ -46,3 +46,7 @@
 - **Why:** `from_sb3` now returns `SB3PolicyLogits`, exposing logits/Q-values through SB3's own sub-modules so recording (via `predict`) and attribution see the same activations. Layer names gain a `policy.` prefix (pre-release, so no compatibility concern). All checklist items were verified today (fresh install, number audit), so v0.1.0 is tagged now and the 12-04 build run will stop on STATUS DONE, saving usage.
 - **Alternatives:** hooking `model.policy` and re-deriving logits inside `attribute_decisions` per library (spreads SB3 knowledge into core code); waiting until 12-04 to tag (no benefit).
 - **Note:** the PyTorch CPU wheel index was unreachable from the build sandbox; the README keeps it as an optional step because it is the smaller download for users.
+
+## 2026-12-03 — Tag v0.1.0 needs to be created on GitHub by hand
+- The release commit is on `main`, but pushing the `v0.1.0` tag from the build sandbox was refused (HTTP 403), while branch pushes work.
+- **Needed from Lina (1 minute):** on GitHub open the repo → Releases → "Draft a new release" → "Choose a tag" → type `v0.1.0` → target `main` → title "PolicyLens v0.1.0" → paste the 0.1.0 section of CHANGELOG.md → Publish. This creates the tag and a release page.
