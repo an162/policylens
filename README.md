@@ -4,9 +4,10 @@
 computes while it acts, discover the features it uses with sparse autoencoders,
 name them as concepts, and explain each decision in those terms.
 
-> Status: release candidate for v0.1. The full pipeline (recording, sparse
-> autoencoders, concept labelling, decision attribution, dashboard, audit report
-> and CLI) works on the CartPole demo; see [Roadmap](#roadmap) for what's next.
+> **v0.1.0** — a deliberately small first release: the full pipeline (recording,
+> sparse autoencoders, concept labelling, decision attribution, dashboard, audit
+> report, CLI) on PyTorch / Stable-Baselines3 policies with discrete actions, shown
+> on a CartPole demo. See [Roadmap](#roadmap) for what's next.
 
 ## Install (CPU-only)
 
@@ -119,8 +120,14 @@ analysis = analyze(module, env, layer="policy.mlp_extractor.policy_net.1", act_f
 
 ## Roadmap
 
-- v0.1: verified fresh-install quickstart and release.
-- Later: more environments (MiniGrid, highway-env), image and recurrent policies, causal interventions (feature ablation/steering), vectorised recording.
+Coming soon (not in v0.1):
+
+- More demo environments (MiniGrid, highway-env) and replay renderers beyond CartPole.
+- Continuous-action policies, image (CNN) and recurrent policies.
+- TopK sparse autoencoders and multi-layer dictionaries.
+- Causal checks: feature ablation and steering, integrated-gradients attribution for nonlinear heads.
+- Natural-language concept labels and user-defined event concepts.
+- Vectorised (multi-env) recording for large studies.
 - Planned commercial add-ons (not in this repo): hosted dashboard, team workspaces, compliance reports.
 
 ## License

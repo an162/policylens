@@ -97,3 +97,21 @@
 - *Why a single HTML file?* Reviewers can open it offline or attach it to an email; no server, no CDN, nothing to install. Data is embedded as JSON with `</` escaped.
 - *Why stacked bars over a window, not lines over the episode?* CartPole's policy alternates actions almost every step, so full-episode lines are unreadable; stacked bars per step show both the total push and its breakdown.
 - *How is the report kept honest?* It is generated, not written: it includes the completeness gap, the SAE error's size, how many features are weakly labelled, and a limitations section that is computed from the same numbers.
+
+## 2026-12-03 — Day 4: verification and v0.1.0 release
+**Done**
+- Found and fixed a real gap: the SB3 adapter returned `model.policy`, whose `forward` returns `(actions, values, log_probs)`, so attribution could not run on SB3 policies (the old test only checked recording and had always been skipped). New `SB3PolicyLogits` wrapper exposes action logits/Q-values through the same sub-modules `predict` uses; `analyze` now runs end to end on PPO and DQN (completeness gap < 1e-4 in tests). SB3 is installed in CI so these tests run there.
+- Fresh-install check: clean clone of GitHub `main` (c1d5594) into a new virtualenv, README commands followed verbatim: `pip install -e ".[dev]"` (2 min 10 s, torch from PyPI because the PyTorch CPU index is unreachable from this sandbox; the README marks that step optional), `policylens demo` (7.4 s), all three examples, the README Python snippet and `pytest` (25 passed, 2 skipped without SB3): all succeeded.
+- Number audit: every figure in README/PROGRESS reproduced exactly from the fresh install (98.9%, 4.7, 256, 10 of 93, 99%, 9.5e-07, margins and contributions); `examples/train_demo_policy.py` re-run: 426 episodes, 23 s, greedy eval 500.0.
+- Version 0.1.0, CHANGELOG, README status and "coming soon" roadmap; STATUS set to DONE; tag v0.1.0.
+- 27 tests pass with SB3 installed (0 skipped); ruff clean.
+
+**Known issues / limits of v0.1**
+- Discrete actions only; replay drawing is CartPole-specific; labels are correlational.
+- Markdown tables printed to the console show escaped pipes (`\|x\|`); they render correctly as Markdown/HTML.
+
+**Explain it in an interview**
+- *Why test the SB3 path end to end?* A skipped test is not a passing test: the adapter "worked" for recording but broke attribution. Running the real library in CI found it.
+- *Why wrap SB3 instead of calling `policy.forward`?* SB3's `forward` samples actions and returns values; attribution needs the logits. The wrapper reuses SB3's own sub-modules, so the hooked activations are identical to the ones `predict` produces, which `attribute_decisions` verifies.
+- *Why a fresh-virtualenv check?* Local environments hide missing dependencies and stale installs; cloning from GitHub and following the README literally is what a recruiter or reviewer will do.
+- *Why a number audit?* Every metric in the docs is reproduced from a clean install, so the README can be trusted.

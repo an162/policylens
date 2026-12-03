@@ -6,7 +6,7 @@ from policylens.pipeline import Analysis, analyze, run_demo
 from policylens.recorder import ActivationRecorder, Rollout, greedy_act_fn, record_rollouts
 from policylens.sae import SAEMetrics, SparseAutoencoder, train_sae
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 __all__ = [
     "ActivationRecorder",

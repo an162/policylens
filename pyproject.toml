@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "policylens"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Interpretability toolkit for reinforcement-learning policies: record activations, discover features with sparse autoencoders, label them as concepts, and audit decisions."
 readme = "README.md"
 license = { text = "Apache-2.0" }

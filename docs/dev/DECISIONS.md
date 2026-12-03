@@ -41,3 +41,8 @@
 ## 2026-12-02 — Audit report pulled forward to day 3; custom Markdown→HTML
 - **Why:** shares the `Analysis` object with the dashboard, so it was cheap now and frees 12-04 for verification and release. The converter handles only the subset the report emits, avoiding a `markdown` dependency.
 - **Alternatives:** Jinja2 templates (extra dep), Python-Markdown (extra dep, no control over escaped pipes).
+
+## 2026-12-03 — SB3 support via a logits wrapper; release v0.1.0 a day early
+- **Why:** `from_sb3` now returns `SB3PolicyLogits`, exposing logits/Q-values through SB3's own sub-modules so recording (via `predict`) and attribution see the same activations. Layer names gain a `policy.` prefix (pre-release, so no compatibility concern). All checklist items were verified today (fresh install, number audit), so v0.1.0 is tagged now and the 12-04 build run will stop on STATUS DONE, saving usage.
+- **Alternatives:** hooking `model.policy` and re-deriving logits inside `attribute_decisions` per library (spreads SB3 knowledge into core code); waiting until 12-04 to tag (no benefit).
+- **Note:** the PyTorch CPU wheel index was unreachable from the build sandbox; the README keeps it as an optional step because it is the smaller download for users.

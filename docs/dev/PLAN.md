@@ -42,9 +42,9 @@ dashboard and an exportable audit report.
 - [x] HTML dashboard (replay + concept timelines) — 2026-12-02
 - [x] Audit report (Markdown + HTML) — 2026-12-02
 - [x] CLI `policylens demo` end to end in < 2 min on CPU — 2026-12-02 (~5 s)
-- [ ] README quickstart verified in a fresh virtualenv
-- [ ] Every number in docs produced by code that was run
-- [ ] Roadmap section in README
+- [x] README quickstart verified in a fresh virtualenv — 2026-12-03
+- [x] Every number in docs produced by code that was run — 2026-12-03
+- [x] Roadmap section in README — 2026-12-03
 
 ## Out of scope for v0.1 / Roadmap
 - More environments (MiniGrid, highway-env, Atari) and image-based policies (CNN encoders).
