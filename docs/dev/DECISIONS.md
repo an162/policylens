@@ -50,3 +50,9 @@
 ## 2026-12-03 — Tag v0.1.0 needs to be created on GitHub by hand
 - The release commit is on `main`, but pushing the `v0.1.0` tag from the build sandbox was refused (HTTP 403), while branch pushes work.
 - **Needed from Lina (1 minute):** on GitHub open the repo → Releases → "Draft a new release" → "Choose a tag" → type `v0.1.0` → target `main` → title "PolicyLens v0.1.0" → paste the 0.1.0 section of CHANGELOG.md → Publish. This creates the tag and a release page.
+
+## 2026-12-03 — Marketing: positioning, landscape, static landing page
+- **Role:** Marketing.
+- **Decision:** position PolicyLens as the small, RL-native bridge between SAE interpretability (LLM-focused tools such as SAELens/TransformerLens) and explainable-RL toolkits (ARLIN, IxDRL), with per-decision explanations and an audit artefact as the differentiator. Landing page is plain HTML/CSS in `site/` (no build step, no external assets, light/dark, checked at 1280 px and 390 px with no horizontal scroll) so GitHub Pages can serve it as is.
+- **Why:** truthful claims only (features in v0.1.0, numbers from the README), and zero tooling for Lina to maintain.
+- **Alternatives:** a docs-site generator (MkDocs/Docusaurus: more setup), a single README-only launch (less shareable).
