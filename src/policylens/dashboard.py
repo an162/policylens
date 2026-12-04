@@ -5,7 +5,8 @@ JavaScript and data, no network access) that you can open in any browser or
 attach to an email. It shows, for each recorded episode:
 
 * a replay of the environment (CartPole is drawn when the state has
-  ``cart_position`` and ``pole_angle``; other environments show their state
+  ``cart_position`` and ``pole_angle``, the highway demo when it has
+  ``lane_index`` and ``gap_ahead``; other environments show their state
   variables as numbers),
 * a timeline of how much each concept pushed the decision at every step,
 * the explanation of the selected step: chosen action, decision margin and
@@ -172,7 +173,7 @@ $('stats').innerHTML = stat((D.sae.explained_variance*100).toFixed(1)+'%', 'SAE 
   + stat(D.sae.n_features, 'SAE features')
   + stat(`${D.nStrong} / ${D.nLive}`, 'live features with |r| ≥ 0.5');
 D.episodes.forEach((e, i) => { const o = document.createElement('option'); o.value = i;
-  o.textContent = `#${e.id} (return ${e.return})`; $('ep').appendChild(o); });
+  o.textContent = `#${e.id} (return ${+e.return.toFixed(1)})`; $('ep').appendChild(o); });
 $('ranking').innerHTML = '<tr><th>concept</th><th class="num">mean |contribution|</th></tr>' +
   D.ranking.slice(0, 10).map(([c, v]) => `<tr><td>${c}</td><td class="num">${v.toFixed(3)}</td></tr>`).join('');
 $('labels').innerHTML = '<tr><th class="num">feature</th><th>concept</th><th class="num">r</th><th class="num">active</th></tr>' +
@@ -206,10 +207,28 @@ function drawTimeline() {
     + '<span>· bars above the line push towards the chosen action</span>';
 }
 
+function drawRoad(g, w, h, S, E) {
+  const nL = Math.max(4, Math.max(...S.lane_index) + 1), top = 34, lh = (h - top - 14) / nL, ex = w * 0.22, sx = (w - ex - 30) / 100;
+  g.strokeStyle = css('--line'); g.lineWidth = 1;
+  for (let i = 0; i <= nL; i++) { g.setLineDash(i === 0 || i === nL ? [] : [10, 10]); g.beginPath();
+    g.moveTo(0, top + i * lh); g.lineTo(w, top + i * lh); g.stroke(); }
+  g.setLineDash([]);
+  const lane = S.lane_index[step], y = top + lane * lh + lh / 2, cw = 34, ch = Math.min(lh * 0.55, 18);
+  const side = (k, d) => { if (S[k] && S[k][step] > 0.5 && lane + d >= 0 && lane + d < nL) {
+    g.fillStyle = css('--c2'); g.globalAlpha = .18; g.fillRect(ex - 40, top + (lane + d) * lh + 2, 120, lh - 4); g.globalAlpha = 1; } };
+  side('left_lane_free', -1); side('right_lane_free', 1);
+  const gap = S.gap_ahead[step];
+  if (gap < 99.5) { g.fillStyle = css('--muted'); g.fillRect(ex + cw / 2 + gap * sx, y - ch / 2, cw, ch); }
+  g.fillStyle = S.crashed && S.crashed[step] > 0.5 ? css('--c1') : css('--accent'); g.fillRect(ex - cw / 2, y - ch / 2, cw, ch);
+  g.fillStyle = css('--ink'); g.font = '600 13px system-ui';
+  g.fillText(`${actName(E.actions[step])} · ${S.ego_speed[step].toFixed(1)} m/s · gap ${gap < 99.5 ? gap.toFixed(1) + ' m' : 'clear'}`, 10, 20);
+}
+
 function drawScene() {
   const E = D.episodes[ep], c = $('scene'), [g, w, h] = sizeCanvas(c), S = E.state;
   const keys = Object.keys(S);
   $('stateTable').innerHTML = '<table>' + keys.map(k => `<tr><td>${k}</td><td class="num">${fmt(S[k][step], 3)}</td></tr>`).join('') + '</table>';
+  if ('lane_index' in S && 'gap_ahead' in S) { drawRoad(g, w, h, S, E); return; }
   if (!('cart_position' in S && 'pole_angle' in S)) { g.fillStyle = css('--muted'); g.font = '13px system-ui';
     g.fillText('No renderer for this environment; state values below.', 10, 24); return; }
   const xpos = S.cart_position[step], th = S.pole_angle[step], ground = h - 40, sx = w / 5.2;

@@ -1,9 +1,10 @@
 """Command-line interface: ``policylens demo``.
 
-Runs the full pipeline on the bundled CartPole policy and writes everything
-to one folder::
+Runs the full pipeline on a bundled demo policy and writes everything to one
+folder::
 
-    policylens demo --out runs/demo
+    policylens demo --out runs/demo                  # CartPole
+    policylens demo --env highway --out runs/drive   # highway-env driving
     # runs/demo/dashboard.html   episode replay + concept timelines
     # runs/demo/report.md        audit report (also report.html)
     # runs/demo/rollout.npz      recorded steps and activations
@@ -21,13 +22,24 @@ from pathlib import Path
 
 def _demo(args: argparse.Namespace) -> int:
     from policylens.dashboard import render_dashboard
-    from policylens.pipeline import run_demo
+    from policylens.pipeline import run_demo, run_highway_demo
     from policylens.report import render_report
 
     out = Path(args.out)
     t0 = time.perf_counter()
-    print(f"Analysing the CartPole demo policy ({args.episodes} episodes, seed {args.seed})...")
-    analysis = run_demo(n_episodes=args.episodes, seed=args.seed)
+    if args.env == "highway":
+        episodes = args.episodes if args.episodes is not None else 30
+        print(f"Analysing the highway-env driving policy "
+              f"({episodes} episodes, seed {args.seed})...")
+        try:
+            analysis = run_highway_demo(n_episodes=episodes, seed=args.seed)
+        except ImportError as exc:
+            print(f"error: {exc}")
+            return 1
+    else:
+        episodes = args.episodes if args.episodes is not None else 5
+        print(f"Analysing the CartPole demo policy ({episodes} episodes, seed {args.seed})...")
+        analysis = run_demo(n_episodes=episodes, seed=args.seed)
     sm = analysis.sae_metrics
     print(f"  recorded {len(analysis.rollout)} steps, "
           f"mean return {analysis.rollout.episode_returns().mean():.1f}")
@@ -60,7 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     demo = sub.add_parser("demo", help="run the full pipeline on the bundled CartPole policy")
     demo.add_argument("--out", default="runs/demo", help="output folder (default: runs/demo)")
-    demo.add_argument("--episodes", type=int, default=5, help="episodes to record (default: 5)")
+    demo.add_argument("--env", choices=["cartpole", "highway"], default="cartpole",
+                      help="demo policy: cartpole (default) or highway (needs policylens[highway])")
+    demo.add_argument("--episodes", type=int, default=None,
+                      help="episodes to record (default: 5 for cartpole, 30 for highway)")
     demo.add_argument("--seed", type=int, default=0, help="random seed (default: 0)")
     demo.set_defaults(func=_demo)
     return parser

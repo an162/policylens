@@ -194,3 +194,40 @@ def run_demo(n_episodes: int = 5, seed: int = 0) -> Analysis:
     analysis.meta["policy"] = "bundled CartPole demo MLP (4-64-64-2)"
     analysis.meta["versions"]["policylens"] = __version__
     return analysis
+
+
+def run_highway_demo(n_episodes: int = 30, seed: int = 0) -> Analysis:
+    """Analyse the bundled highway-env driving policy (needs the ``highway`` extra).
+
+    Records ``n_episodes`` greedy episodes of ``highway-fast-v0`` (30 decisions
+    each unless the car crashes), trains the SAE on the policy's second hidden
+    layer and names its features with the driving state from
+    :func:`policylens.highway.highway_state`.
+    """
+    from policylens import __version__
+    from policylens.highway import (
+        ACTION_NAMES,
+        ENV_ID,
+        HIDDEN,
+        highway_state,
+        load_highway_policy,
+        make_env,
+    )
+
+    analysis = analyze(
+        load_highway_policy(),
+        make_env(),
+        layer="net.4",
+        n_episodes=n_episodes,
+        state_fn=highway_state,
+        seed=seed,
+        action_names=ACTION_NAMES,
+        # The 256-unit layer is denser than CartPole's: a 2x dictionary with a
+        # lighter L1 penalty keeps ~99% of the variance (tuned on the bundled policy).
+        sae_kwargs={"expansion": 2.0, "l1_coeff": 1e-3},
+        env_id=ENV_ID,
+    )
+    analysis.meta["policy"] = f"bundled highway-env DQN Q-network (25-{HIDDEN}-{HIDDEN}-5)"
+    analysis.meta["versions"]["policylens"] = __version__
+    return analysis
+
