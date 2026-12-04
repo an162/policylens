@@ -4,10 +4,10 @@
 computes while it acts, discover the features it uses with sparse autoencoders,
 name them as concepts, and explain each decision in those terms.
 
-> **v0.1.0** — a deliberately small first release: the full pipeline (recording,
-> sparse autoencoders, concept labelling, decision attribution, dashboard, audit
-> report, CLI) on PyTorch / Stable-Baselines3 policies with discrete actions, shown
-> on a CartPole demo. See [Roadmap](#roadmap) for what's next.
+> **v0.2.0**: the full pipeline (recording, sparse autoencoders, concept labelling,
+> decision attribution, dashboard, audit report, CLI) on PyTorch / Stable-Baselines3
+> policies with discrete actions, shown on two demos: CartPole and a highway driving
+> agent. See [Roadmap](#roadmap) for what's next.
 
 ## Install (CPU-only)
 
@@ -22,6 +22,8 @@ pip install -e ".[dev]"
 ```bash
 policylens demo --out runs/demo     # whole pipeline on the bundled CartPole policy (~5 s)
 ```
+
+For the driving demo, see [Driving demo](#driving-demo-highway-env).
 
 This writes `runs/demo/dashboard.html` (open it in a browser: replay each episode and
 see which concepts pushed every decision), an audit report (`report.md` and
@@ -110,6 +112,44 @@ analysis = analyze(module, env, layer="policy.mlp_extractor.policy_net.1", act_f
                    state_fn=my_state_fn)
 ```
 
+## Driving demo (highway-env)
+
+A DQN agent drives on a four-lane highway
+([highway-env](https://github.com/Farama-Foundation/HighwayEnv), `highway-fast-v0`) and
+picks one of five actions every second: lane left, idle, lane right, faster, slower.
+PolicyLens explains it with seven driving variables: speed, lane, gap and closing speed
+to the car ahead, whether the left and right lanes are free, and crashes.
+
+```bash
+pip install -e ".[highway]"
+policylens demo --env highway --out runs/drive    # 30 episodes, ~40 s on a laptop CPU
+```
+
+The dashboard draws the road (lanes, the agent, the car ahead and which side lanes are
+free) next to the explanation of each decision.
+
+What it found on the bundled policy (30 episodes, 812 decisions, seed 0):
+
+- **Lane position is its strongest learned concept.** Many SAE features track which lane
+  the car is in (up to |r| = 0.82), and lane changes to the right are its most common
+  action (44% of decisions). This matches the environment's reward, which pays a bonus
+  for driving in the rightmost lane.
+- **Overtaking decisions follow traffic, not just position.** Whether the left lane is
+  free and how fast the car is closing on the car ahead are the next most influential
+  concepts; in the policy's most confident "faster" decision, closing speed was the largest named contribution.
+- **The audit also shows what is not explained.** Features that match none of the seven
+  variables still carry about a third of the decision weight, so the policy uses cues
+  that this state description does not name.
+
+The SAE explains 98.9% of the layer's activation variance with about 21 active features
+per step, and the attribution sums to each decision margin (max gap 1.2e-07).
+
+The bundled agent is a small demo, not a good driver: in 30 greedy evaluation episodes
+it crashed in 27% (mean return 21.8). A policy that always slows down never crashes and
+scores 21.1, so the DQN's return gain over that is small; this is exactly the kind of
+behaviour an audit should surface. `examples/train_highway_policy.py` re-trains it with
+Stable-Baselines3 DQN.
+
 ## How it works
 
 1. **Record**: forward hooks capture layer activations at every step, aligned with observations, actions, rewards and named environment-state variables.
@@ -120,9 +160,9 @@ analysis = analyze(module, env, layer="policy.mlp_extractor.policy_net.1", act_f
 
 ## Roadmap
 
-Coming soon (not in v0.1):
+Coming soon (not in v0.2):
 
-- More demo environments (MiniGrid, highway-env) and replay renderers beyond CartPole.
+- More demo environments (MiniGrid, continuous-control driving) and a stronger driving policy.
 - Continuous-action policies, image (CNN) and recurrent policies.
 - TopK sparse autoencoders and multi-layer dictionaries.
 - Causal checks: feature ablation and steering, integrated-gradients attribution for nonlinear heads.

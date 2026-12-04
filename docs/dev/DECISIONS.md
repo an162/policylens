@@ -56,3 +56,10 @@
 - **Decision:** position PolicyLens as the small, RL-native bridge between SAE interpretability (LLM-focused tools such as SAELens/TransformerLens) and explainable-RL toolkits (ARLIN, IxDRL), with per-decision explanations and an audit artefact as the differentiator. Landing page is plain HTML/CSS in `site/` (no build step, no external assets, light/dark, checked at 1280 px and 390 px with no horizontal scroll) so GitHub Pages can serve it as is.
 - **Why:** truthful claims only (features in v0.1.0, numbers from the README), and zero tooling for Lina to maintain.
 - **Alternatives:** a docs-site generator (MkDocs/Docusaurus: more setup), a single README-only launch (less shareable).
+
+## 2026-12-04: Driving demo (v0.2.0)
+- **Decision:** add the highway-env demo as an optional extra (`policylens[highway]`) with a bundled 0.3 MB DQN checkpoint, and tune SAE settings per demo (`sae_kwargs` in `run_highway_demo`).
+- **Why:** the core install stays light and CI passes without highway-env (its tests are skipped); the CartPole SAE defaults do not suit a wider, denser layer.
+- **Policy choice:** of three training runs, the 256-unit DQN with the documentation's settings had the lowest crash rate (27% vs 37% and 60-65%). It is kept, with its weakness reported in the README rather than hidden.
+- **Alternatives:** changing the environment's reward (e.g. stronger collision penalty) to get a safer agent (rejected: the demo should use the standard environment); a longer training run (rejected for the time budget; listed in the roadmap).
+- **Needed from Lina:** create the v0.2.0 release on GitHub (Releases → Draft a new release → tag `v0.2.0` → target `main` → paste the 0.2.0 section of CHANGELOG.md → Publish). Tag pushes are refused from the build sandbox.

@@ -116,3 +116,24 @@
 - *Why wrap SB3 instead of calling `policy.forward`?* SB3's `forward` samples actions and returns values; attribution needs the logits. The wrapper reuses SB3's own sub-modules, so the hooked activations are identical to the ones `predict` produces, which `attribute_decisions` verifies.
 - *Why a fresh-virtualenv check?* Local environments hide missing dependencies and stale installs; cloning from GitHub and following the README literally is what a recruiter or reviewer will do.
 - *Why a number audit?* Every metric in the docs is reproduced from a clean install, so the README can be trusted.
+
+## 2026-12-04: v0.2.0, driving demo (highway-env)
+**Done**
+- `policylens demo --env highway` runs the whole pipeline on a DQN agent in `highway-fast-v0` (4 lanes, 5 actions). New module `policylens.highway`: `highway_state` (ego speed, lane index, gap and closing speed to the car ahead, left/right lane free, crashed), `DrivingPolicy` (25-256-256-5 MLP), `load_highway_policy`, `evaluate`, `train_highway_policy` (Stable-Baselines3 DQN), `policy_from_sb3`. Optional extra `policylens[highway]`.
+- Bundled policy trained with SB3 DQN, 20,000 steps, settings from the highway-env documentation example (478 s on 1 CPU thread). Greedy evaluation, 30 episodes (seeds 1000-1029): mean return 21.77, mean length 26.8 of 30, crash rate 27%. Baselines on the same seeds: always "slower" 21.12 / 0% crashes; always "idle" 12.41 / 93%. Two other runs were worse and not used: 128 units with exploration 0.7 (20k steps: crash 65%; 50k steps: crash 60%) and 128 units with exploration 0.1 (crash 37%).
+- SAE settings for the driving demo: expansion 2, L1 1e-3. The CartPole defaults (expansion 4, L1 1e-2) left 96% of features dead and an SAE error larger than the features' contribution on this denser 256-unit layer (explained variance 0.709, L0 1.8). Tuned: explained variance 0.989, L0 21.1, 29% dead.
+- Driving demo results (30 episodes, 812 steps, seed 0): 13 of 362 live features at |r| >= 0.5; strongest labels are lane index (up to r = -0.82), right lane free (+0.57), "idle" and "slower" actions (+0.54, +0.52), gap ahead (+0.53). Concept ranking by mean |contribution|: unlabelled 0.078, lane_index down 0.040, left_lane_free down 0.038, |closing_speed_ahead| 0.018. Labelled features carry 66% of the feature contribution. Completeness gap 1.2e-07. Run time 35 s.
+- Concept labelling: `|v|` concepts are now only created for signed variables. Before, a non-negative variable got two identical signals and the magnitude one won ties ("low |lane_index|"). CartPole results are unchanged (all four variables are signed).
+- Dashboard: road renderer when the state has `lane_index` and `gap_ahead`.
+- Tests: `tests/test_highway.py` (state-function keys and ranges, policy shapes, 2-episode end-to-end with dashboard and report); skipped when highway-env is not installed, so CI is unchanged. 30 pass locally with the extra; ruff clean.
+
+**Known issues**
+- The driving policy is weak (27% crashes) and only slightly beats "always slower" on return. It is a demo of the analysis, not of driving.
+- About a third of the decision weight comes from features that match none of the seven variables.
+- `train_highway_policy` re-trains a comparable policy; SB3 training is not bit-for-bit reproducible across machines and thread counts.
+
+**Explain it in an interview**
+- *Why highway-env?* It is the standard light driving benchmark: CPU-fast (about 50 steps/s), discrete meta-actions, and real driving notions (lanes, gaps, overtaking) that make concept names meaningful.
+- *Why did the SAE need different settings?* Activation scale and width differ per layer. The CartPole L1 penalty was too strong for this 256-unit layer: most features died and the reconstruction error dominated the attribution. Lowering L1 and halving the dictionary fixed it (98.9% variance kept).
+- *Why report the crash rate and a trivial baseline?* An interpretability tool is an audit tool. Showing that the agent barely beats "always slow down" while crashing a quarter of the time is the kind of finding it should make easy, and it keeps the README honest.
+- *Why drop |v| for non-negative variables?* For a lane index, |v| equals v, so the two signals tie and the label read oddly; removing the duplicate makes labels clearer without changing any signed-variable result.
