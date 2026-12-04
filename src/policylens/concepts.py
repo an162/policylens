@@ -59,7 +59,8 @@ def concept_signals(rollout: Rollout) -> dict[str, np.ndarray]:
     for name, values in rollout.state.items():
         v = np.asarray(values, dtype=np.float64)
         signals[name] = v
-        signals[f"|{name}|"] = np.abs(v)
+        if np.any(v < 0):  # |v| only adds information for signed variables
+            signals[f"|{name}|"] = np.abs(v)
     actions = np.asarray(rollout.actions)
     if actions.ndim == 1 and np.issubdtype(actions.dtype, np.integer):
         values = np.unique(actions)
