@@ -23,7 +23,7 @@
 <main>
 <section class="hero">
   <div class="wrap">
-    <p class="tag">Open source · Apache-2.0 · v0.1.0</p>
+    <p class="tag">Open source · Apache-2.0 · v0.2.0</p>
     <h1>See what your RL agent has learned, decision by decision.</h1>
     <p class="lead">PolicyLens finds the features inside a reinforcement-learning policy with sparse
       autoencoders, names them as concepts from the environment, and explains every action in
@@ -72,7 +72,8 @@ Analysing the CartPole demo policy (5 episodes, seed 0)...
 
 <section id="demo" class="alt">
   <div class="wrap">
-    <h2>On the CartPole demo</h2>
+    <h2>Two demos, real findings</h2>
+    <h3 class="sub2">CartPole</h3>
     <p class="muted">Figures from the project README, reproduced from a clean install.</p>
     <div class="stats">
       <div><b>98.9%</b><span>of the layer's activation variance explained by the autoencoder</span></div>
@@ -83,6 +84,20 @@ Analysing the CartPole demo policy (5 episodes, seed 0)...
     <p>The analysis finds that the policy's decisions are driven mostly by features tracking the
       pole's angular velocity. The dashboard lets you replay any episode and see, step by step,
       which concepts pushed the chosen action.</p>
+
+    <h3 class="sub2">Highway driving agent</h3>
+    <p class="muted">A small DQN agent on a four-lane highway (highway-env), explained with seven
+      driving variables. Figures from the README (30 episodes, 812 decisions).</p>
+    <div class="stats">
+      <div><b>Lane</b><span>position is the agent's strongest learned concept</span></div>
+      <div><b>~⅓</b><span>of the decision weight comes from cues none of the seven variables name</span></div>
+      <div><b>27%</b><span>of episodes end in a crash: the audit surfaces the agent's weakness</span></div>
+      <div><b>~40 s</b><span>for the whole pipeline on a laptop CPU</span></div>
+    </div>
+    <p>Overtaking decisions follow whether the left lane is free and how fast the car is closing on
+      the car ahead. The dashboard draws the road next to each explained decision.</p>
+<pre class="code"><code>pip install -e ".[highway]"
+policylens demo --env highway --out runs/drive</code></pre>
   </div>
 </section>
 
@@ -128,7 +143,7 @@ render_report(analysis, "report.html")</code></pre>
       <h2>Coming soon</h2>
       <ul class="plain">
         <li>Continuous-action, image and recurrent policies</li>
-        <li>More environments and replay renderers</li>
+        <li>More environments (MiniGrid, continuous-control driving) and a stronger driving policy</li>
         <li>Causal checks: feature ablation and steering</li>
         <li>TopK autoencoders, natural-language concept labels</li>
       </ul>

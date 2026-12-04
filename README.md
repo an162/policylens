@@ -1,5 +1,9 @@
 # PolicyLens
 
+[![CI](https://github.com/an162/policylens/actions/workflows/ci.yml/badge.svg)](https://github.com/an162/policylens/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 **Interpretability for reinforcement-learning policies.** Record what a policy
 computes while it acts, discover the features it uses with sparse autoencoders,
 name them as concepts, and explain each decision in those terms.

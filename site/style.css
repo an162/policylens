@@ -42,6 +42,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 section { padding: 64px 0; }
 section.alt { background: var(--bg-alt); }
 .muted { color: var(--muted); }
+.sub2 { margin-top: 36px; }
 
 .top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }

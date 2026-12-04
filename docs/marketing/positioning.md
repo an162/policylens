@@ -40,7 +40,7 @@ evidence about *how* a policy decides, not only how well it scores.
 - **Students and educators** who want a small, readable, end-to-end example of
   sparse autoencoders applied outside language models.
 
-## What it does today (v0.1.0)
+## What it does today (v0.2.0)
 
 All of the following exist in the code and are covered by tests:
 
@@ -56,14 +56,23 @@ All of the following exist in the code and are covered by tests:
 5. **Inspect and report** — a self-contained offline HTML dashboard (episode replay,
    concept timelines, per-step explanation) and a generated Markdown/HTML audit report.
 
-`policylens demo` runs all of it on the bundled CartPole policy in about 5 seconds on a CPU.
-On that demo, the autoencoder explains 98.9% of the layer's activation variance with
-4.7 active features per step, and 10 of 93 live features carry 99% of the total feature
-contribution to decisions (figures from the README; reproduced from a clean install).
+Two bundled demos (figures from the README):
 
-**Coming soon (not in v0.1):** continuous actions, image and recurrent policies, more
-environments and replay renderers, causal checks (feature ablation, steering), TopK
-autoencoders, natural-language concept labels.
+- **CartPole** — `policylens demo` runs everything in about 5 seconds on a CPU. The
+  autoencoder explains 98.9% of the layer's activation variance with 4.7 active features
+  per step; 10 of 93 live features carry 99% of the feature contribution to decisions,
+  and they track the pole's angular velocity.
+- **Highway driving** — `policylens demo --env highway` (optional extra, ~40 s) explains a
+  small DQN agent on a four-lane highway with seven driving variables. Lane position is
+  its strongest learned concept; overtaking decisions follow whether the left lane is
+  free and the closing speed to the car ahead; and about a third of the decision weight
+  comes from features that match none of the seven variables. The audit also surfaces
+  that this demo agent crashes in 27% of episodes and barely beats "always slow down"
+  on return — exactly the kind of finding the tool is for.
+
+**Coming soon (not in v0.2):** continuous actions, image and recurrent policies, more
+environments (MiniGrid, continuous-control driving) and a stronger driving policy, causal
+checks (feature ablation, steering), TopK autoencoders, natural-language concept labels.
 
 ## Why now
 
@@ -84,7 +93,7 @@ autoencoders, natural-language concept labels.
 | Names features with environment concepts | yes | no (text-based) | partial (TCAV needs concept sets) | no |
 | Decision attribution that adds up | yes | n/a | yes (input-level) | varies |
 | Offline dashboard + audit report | yes | dashboards for LLM features | no | varies |
-| Runs end to end on a laptop CPU in seconds | yes (demo) | usually GPU-scale | yes | varies |
+| Runs end to end on a laptop CPU | yes (5 s CartPole, ~40 s driving) | usually GPU-scale | yes | varies |
 
 The honest summary: PolicyLens is **small and focused**. It does not replace general
 attribution libraries or LLM interpretability stacks; it connects the SAE idea to the
@@ -95,7 +104,7 @@ you can hand to a reviewer.
 
 Open core. The library is Apache-2.0 and stays fully usable on its own. Paid offerings
 are **planned, not built**: a hosted dashboard, team workspaces, and compliance-grade
-report templates. See `pricing.md` (to be added) for the sketch.
+report templates. See [`pricing.md`](pricing.md) for the sketch.
 
 ## Messaging guardrails
 

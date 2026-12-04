@@ -63,3 +63,9 @@
 - **Policy choice:** of three training runs, the 256-unit DQN with the documentation's settings had the lowest crash rate (27% vs 37% and 60-65%). It is kept, with its weakness reported in the README rather than hidden.
 - **Alternatives:** changing the environment's reward (e.g. stronger collision penalty) to get a safer agent (rejected: the demo should use the standard environment); a longer training run (rejected for the time budget; listed in the roadmap).
 - **Needed from Lina:** create the v0.2.0 release on GitHub (Releases → Draft a new release → tag `v0.2.0` → target `main` → paste the 0.2.0 section of CHANGELOG.md → Publish). Tag pushes are refused from the build sandbox.
+
+## 2026-12-04 — Marketing: launch kit matched to v0.2.0
+- **Role:** Marketing.
+- **Decision:** marketing material now describes v0.2.0 (two demos) rather than v0.1, since Lina's 0.2.0 release landed before this run. Added `pricing.md` (open-core sketch, explicitly a plan), `launch-drafts.md` (LinkedIn, Show HN, r/reinforcementlearning, outreach; all marked DRAFT), `HOW-TO-LAUNCH.md` (GitHub Pages via an Actions workflow that publishes `site/`, plus release steps), README badges (CI, license, Python).
+- **Why:** the driving demo's honest findings (27% crashes, a third of decision weight unexplained) are the strongest proof that the tool audits rather than decorates; drafts lead with that. Pages needs a workflow because `site/` is neither the repo root nor `/docs`; the workflow file is left for Lina to add, since enabling Pages is a repo-settings change.
+- **Alternatives:** moving the site to `docs/` (would mix it with developer docs), a `gh-pages` branch (more moving parts).
